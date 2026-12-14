@@ -758,20 +758,31 @@ DIVU        PROC    {}
             CMP     R0,#0
             BEQ     DIVUbyzero
 
-            ; valid division, perform continious subtraction until divisor > remainder
+            ; valid division: binary long division (shift-subtract),
+            ; 32 steps whatever the size of the numbers.
+            ; (Repeated subtraction took up to dividend/divisor loops:
+            ; 16,777,200 / 10 was 1.7 million loops, about 0.2 s.)
+            ; R1 = dividend in, shifted out one bit per step
+            ; R2 = quotient, R3 = remainder, R4 = steps left
             MOVS    R2,#0       ; quotient = 0
-
+            MOVS    R3,#0       ; remainder = 0
+            MOVS    R4,#32      ; 32 bits
 DIVUloop
-            CMP     R1,R0       ; compare remainder with divisor
-            BLO     DIVUend    ; if remainder < divisor, exit loop
-
-            ; remainder = remainder - divisor
-            SUBS    R1,R1,R0   
-
-            ; quotient += 1 
-            ADDS    R2,R2,#1  
-
-            B       DIVUloop
+            LSLS    R1,R1,#1    ; next dividend bit -> C
+            ADCS    R3,R3,R3    ; remainder = remainder*2 + bit
+            BCS     DIVUsub     ; 33-bit remainder: surely >= divisor
+            LSLS    R2,R2,#1    ; quotient = quotient*2
+            CMP     R3,R0
+            BLO     DIVUnext    ; remainder < divisor: bit = 0
+            SUBS    R3,R3,R0    ; remainder -= divisor
+            ADDS    R2,R2,#1    ; bit = 1
+            B       DIVUnext
+DIVUsub     LSLS    R2,R2,#1
+            SUBS    R3,R3,R0
+            ADDS    R2,R2,#1
+DIVUnext    SUBS    R4,R4,#1
+            BNE     DIVUloop
+            MOVS    R1,R3       ; remainder out in R1
 
 DIVUend
 ; the following lines are to clear c flag
