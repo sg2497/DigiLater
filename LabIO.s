@@ -255,6 +255,7 @@ NUM_ENQD    EQU 17
 
 ; Queue structure sizes
 Q_BUF_SZ EQU 4 ;Room for 4 characters
+TX_BUF_SZ EQU 255 ;transmit queue: max for byte-sized counts
 Q_REC_SZ EQU 18
 ;Characters
 CR          EQU     0x0D
@@ -308,9 +309,12 @@ Init_UART0_IRQ   PROC {}
 
 
 ; Initialize transmit queue
+; 255 = the most a queue can hold (BUF_SIZE and NUM_ENQD are bytes).
+; Big enough for a whole status print, so main() doesn't block in
+; PutChar while 9600 baud drains it (blocking = missed ticks).
         LDR     R0,=TxQBuffer
         LDR     R1,=TxQRecord
-        MOVS    R2,#80
+        MOVS    R2,#TX_BUF_SZ
         BL      InitQueue
 
 
@@ -1068,7 +1072,7 @@ RxQBuffer
 TxQRecord
         SPACE   Q_REC_SZ
 TxQBuffer
-        SPACE   80
+        SPACE   TX_BUF_SZ
         ALIGN
 ;****************************************************************
             END
