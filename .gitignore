@@ -1,0 +1,9 @@
+# Keil build output and per-user layout
+Objects/
+Listings/
+*.uvguix.*
+*.bak
+*.dep
+JLinkLog.txt
+# Python / host tools
+__pycache__/
