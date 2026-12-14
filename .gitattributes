@@ -1,0 +1,8 @@
+# GitHub language stats: count only our own code.
+# Device header, Keil startup files and old course templates are vendored.
+MKL05Z4.s       linguist-vendored
+RTE/**          linguist-vendored
+old/**          linguist-vendored
+# Keil project files are XML, not code
+*.uvprojx       linguist-generated
+*.uvoptx        linguist-generated
