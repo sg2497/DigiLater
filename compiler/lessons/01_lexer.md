@@ -33,11 +33,11 @@ Design choices (the tests expect these):
 - **Always end with `END`.** The parser can then look at "the next token" without checking for running off the end.
 
 ## Your task
-Fill in `lex()` in `Lexer.java`. The comments there list every case and the Java you need. Don't change `Token.java` or `TestLexer.java`.
+Fill in `lex()` in `src/Lexer.java`. The comments there list every case and the Java you need. Don't change `src/Token.java` or `test/TestLexer.java`.
 
 ## Done when
 ```
-javac *.java && java TestLexer
+javac -d out src/*.java test/*.java && java -cp out TestLexer
 ...
 ALL PASS (0 failed)
 ```

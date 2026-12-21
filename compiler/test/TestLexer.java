@@ -1,6 +1,6 @@
 // TestLexer.java -- lesson 1 tests. (Given: don't change.)
-// Build:  javac *.java
-// Run:    java TestLexer
+// Build:  javac -d out src/*.java test/*.java   (from the compiler folder)
+// Run:    java -cp out TestLexer
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -50,8 +50,8 @@ public class TestLexer {
         checkLine("line numbers", "a\n\n-- c\nb", 1, 4);   // token 1 (b) is on line 4
 
         // 2. the real file
-        Path p = Path.of("full_adder.vhd");
-        if (!Files.exists(p)) { System.out.println("FAIL  could not open full_adder.vhd (run from this folder)"); System.exit(1); }
+        Path p = Path.of("examples", "full_adder.vhd");
+        if (!Files.exists(p)) { System.out.println("FAIL  could not open examples/full_adder.vhd (run from the compiler folder)"); System.exit(1); }
         check("full_adder.vhd", Files.readString(p),
             "NAME(entity) NAME(full_adder) NAME(is) "
             + "NAME(port) LPAREN NAME(a) COMMA NAME(b) COMMA NAME(cin) COLON NAME(in) NAME(std_logic) SEMI "

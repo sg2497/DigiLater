@@ -61,7 +61,7 @@ Because outputs are written at the start of the next tick, they always change ex
 | `Tick.s` | `GPIO_Init`, `GPIO_ReadInputs`, `GPIO_WriteOutputs`, `PIT_ISR`/`PIT_IRQHandler`, the shared tick variables, `Timing_Init`/`Timer_Now`/`Busy_On`/`Busy_Off` (stopwatch + busy pin) |
 | `LabIO.s` | Lab 10/12 routines: `Init_UART0_IRQ`, `UART0_IRQHandler`, queues, `PutChar`, `GetChar`, `CheckChar`, `CharCount`, `GetStringSB`, `PutStringSB`, `PutNumUB`, `PutNumHex`, `DIVU`, `Init_PIT_IRQ` |
 | `MKL05Z4.s` | Device EQUates (included with `GET` by every `.s` file) |
-| `compiler/` | `vhdl2circ`: VHDL → circuit file compiler (untested draft, see `compiler/README.md`) |
+| `compiler/` | `vhdl2circ`: VHDL → circuit file compiler, a Java project being built stage by stage (see `compiler/README.md`) |
 | `future/` | Designed and tested work not in the build yet: `FUTURE_CHANGES.md` explains it |
 | `old/` | `Emulator.s`, `Start.s`, `ProgramTemplate.s` (old startup files) and `main_old.c` (first test `main`). **Not** in the build: they define their own reset, vectors and stack |
 
@@ -366,7 +366,7 @@ Done:
 
 Next:
 - [ ] Run everything on the board (only host-simulated so far: busy/clock pins, `t`, ADD, multi-word, unit delay, names).
-- [ ] VHDL compiler `compiler/vhdl2circ` (draft written, not built or tested).
+- [ ] VHDL compiler `compiler/` (Java; stage 1, the lexer, in progress).
 
 Later (see `future/FUTURE_CHANGES.md`):
 - [ ] Rotate routes + packed wires, routes from any earlier layer (history buffer), ROM op: asm done and tested.
