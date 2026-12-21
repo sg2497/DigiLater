@@ -19,7 +19,17 @@ Milestone: `full_adder.vhd` compiles to a circuit whose truth table matches `cir
 
 The old `../vhdl2circ.cpp` is an untested draft, for reference only. We don't build on it.
 
-## Setup (once)
+## Java or C++
+Every lesson is in Java (`NN_xxx_java/`, the main track) and the early ones also in C++ (`NN_xxx/`). Same tests, same ideas. The compiler only writes text, so the language doesn't matter to the board.
+
+Java setup: install a JDK (e.g. Temurin 21 from https://adoptium.net), then in PowerShell:
+```
+cd DigiLater\compiler\learn\01_lexer_java
+javac *.java
+java TestLexer
+```
+
+## C++ setup (only if you use the C++ track)
 You need a C++ compiler on Windows (Keil only compiles for the board). Easiest options:
 - **w64devkit** (one zip, no installer): https://github.com/skeeto/w64devkit/releases. Unzip it, run `w64devkit.exe`, and you get a shell with `g++`.
 - or **MSYS2** → `pacman -S mingw-w64-ucrt-x86_64-gcc`
