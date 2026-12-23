@@ -33,16 +33,80 @@ public class Lexer {
         int i = 0;
         int line = 1;
 
+        StringBuilder sb = new StringBuilder();
         while (i < src.length()) {
             char c = src.charAt(i);
 
-            // TODO: your cases here. Every path must move i forward,
-            //       or the loop never ends.
-
-            i++;  // placeholder so the stub terminates: replace with your logic
+            if (c == ' ' || c == '\t' || c == '\r' || c == '\n') {
+                flush(sb, out, line);
+                if (c == '\n') {
+                    line++;
+                }
+            } else if (c == '<') {
+                flush(sb, out, line);
+                i++;
+                c = src.charAt(i);
+                if (c == '='){
+                    out.add(new Token(Token.Kind.ASSIGN, "", line));
+                }else{
+                    out.add(new Token(Token.Kind.ERROR, "<", line));
+                }
+            } else if (c == '-') {
+                i++;
+                c = src.charAt(i);
+                if (c == '-'){
+                    while(i < src.length() && src.charAt(i)!= '\n'){
+                        i++;
+                    }
+                }
+                line++;                    // TODO step 5: comments
+            } else if (c == ':') {
+                flush(sb, out, line);
+                out.add(new Token(Token.Kind.COLON, "", line));
+            } else if (c == ';') {
+                flush(sb, out, line);
+                out.add(new Token(Token.Kind.SEMI, "", line));
+            }else if (c == '(') {
+                flush(sb, out, line);
+                out.add(new Token(Token.Kind.LPAREN, "", line));
+            }else if (c == ')') {
+                flush(sb, out, line);
+                out.add(new Token(Token.Kind.RPAREN, "", line));
+            } else if (c == ',') {
+                flush(sb, out, line);
+                out.add(new Token(Token.Kind.COMMA, "", line));
+            } else if (c == '\'') {
+                flush(sb, out, line);
+                i++;                       // move to the 0 or 1
+                c = src.charAt(i);
+                if (c == '0') {
+                    out.add(new Token(Token.Kind.CHAR, "0", line));
+                } else {
+                    out.add(new Token(Token.Kind.CHAR, "1", line));
+                }
+                i++;                       // move to the closing '
+            } else {
+                if (c >= 'A' && c <= 'Z'|| c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '_') {
+                    if (c >= 'A' && c <= 'Z'){
+                        c += 32;
+                    }
+                    sb.append(c);
+                } else {
+                    out.add(new Token(Token.Kind.ERROR,String.valueOf(c), line));
+                }
+                
+            }
+            i++;
         }
-
+        flush(sb, out, line);
         out.add(new Token(Token.Kind.END, "", line));
         return out;
+    }
+
+    private static void flush(StringBuilder sb, List<Token> out, int line) {
+        if (sb.length() > 0) {
+            out.add(new Token(Token.Kind.NAME, sb.toString(), line));
+            sb.setLength(0);
+        }
     }
 }
