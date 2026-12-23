@@ -11,8 +11,8 @@ You write it, one stage at a time. Each stage has a lesson in `lessons/`, a stub
 ## Layout
 ```
 compiler/
-  src/         the compiler (Token, Lexer, then Parser, Netlist, ...)
-  test/        one test program per stage (TestLexer, ...)
+  src/         the compiler (Token, Lexer, Parser, then Netlist, ...)
+  test/        one test program per stage (TestLexer, TestParser, ...)
   examples/    .vhd files used by the tests
   lessons/     what each stage does and how to think about it
   out/         compiled .class files (not in git)
@@ -23,14 +23,15 @@ You only need a JDK (e.g. Temurin 21 from https://adoptium.net). From this `comp
 ```
 javac -d out src/*.java test/*.java
 java -cp out TestLexer
+java -cp out TestParser
 ```
 IntelliJ or VS Code: open the `compiler` folder. VS Code picks up `src` and `test` from `.vscode/settings.json`. In IntelliJ, mark `src` and `test` as source roots, and set the run configuration's working directory to `compiler`.
 
 ## Stages
 | # | Stage | Turns... | into... | Lesson | Status |
 |---|---|---|---|---|---|
-| 1 | Lexer | VHDL text | tokens | `lessons/01_lexer.md` | in progress |
-| 2 | Parser | tokens | entity, ports, signals, expression trees | | |
+| 1 | Lexer | VHDL text | tokens | `lessons/01_lexer.md` | done |
+| 2 | Parser | tokens | entity, ports, signals, expression trees | `lessons/02_parser.md` | in progress |
 | 3 | Netlist | expression trees | 2-input gates + flip-flops | | |
 | 4 | Placement | gates | layers, lanes, routes | | |
 | 5 | Writer | layers | a `circ_xxx.c` file | | |
