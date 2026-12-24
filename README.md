@@ -366,7 +366,7 @@ Done:
 
 Next:
 - [ ] Run everything on the board (only host-simulated so far: busy/clock pins, `t`, ADD, multi-word, unit delay, names).
-- [ ] VHDL compiler `compiler/` (Java; lexer done, parser in progress).
+- [ ] VHDL compiler `compiler/` (Java; lexer and parser done, netlist next).
 
 Later (see `future/FUTURE_CHANGES.md`):
 - [ ] Rotate routes + packed wires, routes from any earlier layer (history buffer), ROM op: asm done and tested.

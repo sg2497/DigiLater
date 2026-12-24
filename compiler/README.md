@@ -24,6 +24,7 @@ You only need a JDK (e.g. Temurin 21 from https://adoptium.net). From this `comp
 javac -d out src/*.java test/*.java
 java -cp out TestLexer
 java -cp out TestParser
+java -cp out Main examples/full_adder.vhd     (prints what the parser found)
 ```
 IntelliJ or VS Code: open the `compiler` folder. VS Code picks up `src` and `test` from `.vscode/settings.json`. In IntelliJ, mark `src` and `test` as source roots, and set the run configuration's working directory to `compiler`.
 
@@ -31,7 +32,7 @@ IntelliJ or VS Code: open the `compiler` folder. VS Code picks up `src` and `tes
 | # | Stage | Turns... | into... | Lesson | Status |
 |---|---|---|---|---|---|
 | 1 | Lexer | VHDL text | tokens | `lessons/01_lexer.md` | done |
-| 2 | Parser | tokens | entity, ports, signals, expression trees | `lessons/02_parser.md` | in progress |
+| 2 | Parser | tokens | entity, ports, signals, expression trees | `lessons/02_parser.md` | done |
 | 3 | Netlist | expression trees | 2-input gates + flip-flops | | |
 | 4 | Placement | gates | layers, lanes, routes | | |
 | 5 | Writer | layers | a `circ_xxx.c` file | | |

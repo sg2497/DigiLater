@@ -1,4 +1,4 @@
-// Parser.java -- lesson 2. YOUR CODE GOES HERE (the three TODO methods).
+// Parser.java -- lesson 2: the parser (finished, with comments on every step).
 //
 // The parser reads the token list from the lexer, left to right, and
 // builds a Design. Each grammar rule below becomes one method.
@@ -25,6 +25,7 @@
 //              | NAME                       (but not an OP word or "not")
 //
 // The helpers below are given. Use them; they make every rule short.
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -113,46 +114,178 @@ public class Parser {
     }
 
     // ------------------------------------------------------------------
-    // YOUR PART. Do them in this order: the tests are ordered the same way.
+    // The rules. One method per grammar rule.
+    // Each one reads exactly the tokens its rule describes, moving pos forward.
     // ------------------------------------------------------------------
 
     /**
-     * Part 1.  expr = factor { OP factor }
-     * Parse the first factor. Then, while the next token is an OP word,
-     * consume it, parse another factor, and combine:  left = Expr.binary(op, left, right).
-     * Remember the first OP you saw; if a later one is different, throw error(...).
+     * expr = factor { OP factor }
+     *
+     * "a xor b xor c" goes like this:
+     *   left = a
+     *   sees xor -> right = b -> left = (xor a b)
+     *   sees xor -> right = c -> left = (xor (xor a b) c)
+     *   sees END -> not an OP, stop, return left
      */
     Expr parseExpr() {
-        // TODO
-        throw error("parseExpr not written yet");
+        Expr left = parseFactor();               // the first factor
+        String firstOp = null;                   // the first OP in this chain (none yet)
+
+        // { OP factor }: keep going while the next token is an operator word
+        while (peek().kind == Token.Kind.NAME && OPS.contains(peek().text)) {
+            String op = next().text;             // take the OP ("and"), finger moves to the next factor
+
+            // VHDL rule: one chain may only use one kind of OP. "a and b or c" needs parentheses.
+            if (firstOp == null) {
+                firstOp = op;
+            } else if (!op.equals(firstOp)) {
+                throw error("mixing '" + firstOp + "' and '" + op + "' needs parentheses");
+            }
+
+            Expr right = parseFactor();          // the factor after the OP
+            left = Expr.binary(op, left, right); // what we had so far becomes the left child
+        }
+        return left;
     }
 
     /**
-     * Part 1.  factor = "not" factor | "(" expr ")" | CHAR | NAME
-     * Look at peek() to decide which one. Note: two of these call back into
-     * parseExpr / parseFactor. That's the recursion that builds the tree.
+     * factor = "not" factor | "(" expr ")" | CHAR | NAME
+     *
+     * Look at the next token (peek) to decide which of the 4 shapes this is.
      */
     Expr parseFactor() {
-        // TODO
-        throw error("parseFactor not written yet");
+        // not a        ->  (not a)
+        if (atWord("not")) {
+            next();                              // take "not"
+            Expr child = parseFactor();          // only the NEXT factor: "not a and b" is (and (not a) b)
+            return Expr.not(child);
+        }
+
+        // ( a and b )  ->  whatever is inside. The recursion: a whole expr can sit in here.
+        if (at(Token.Kind.LPAREN)) {
+            next();                              // take "("
+            Expr inside = parseExpr();           // parse everything up to the matching ")"
+            expect(Token.Kind.RPAREN);           // there must be a ")" now, or it's an error
+            return inside;                       // the parentheses themselves leave no node: they only group
+        }
+
+        // '1'          ->  CONST 1
+        if (at(Token.Kind.CHAR)) {
+            Token t = next();
+            return Expr.constant(t.text);
+        }
+
+        // a            ->  VAR a   (expectIdent throws if it's not a plain name, e.g. "and" or ";")
+        return Expr.var(expectIdent());
     }
 
     /**
-     * Part 2.  entity = "entity" NAME "is" "port" "(" portGroup { ";" portGroup } ")" ";" "end" [NAME] ";"
-     * Set d.name, and add one Design.Port per name to d.ports.
+     * entity = "entity" NAME "is" "port" "(" portGroup { ";" portGroup } ")" ";" "end" [NAME] ";"
+     * portGroup = NAME { "," NAME } ":" ( "in" | "out" ) "std_logic"
      */
     void parseEntity(Design d) {
-        // TODO
-        throw error("parseEntity not written yet");
+        // entity full_adder is
+        expectWord("entity");
+        d.name = expectIdent();
+        expectWord("is");
+
+        // port (
+        expectWord("port");
+        expect(Token.Kind.LPAREN);
+
+        // one port group per pass:   a, b, cin : in std_logic
+        while (true) {
+            List<String> names = readNameList();     // a, b, cin
+            expect(Token.Kind.COLON);                // :
+
+            String dir;                              // in / out
+            if (atWord("in") || atWord("out")) {
+                dir = next().text;
+            } else {
+                throw error("expected 'in' or 'out' but found " + peek());
+            }
+            expectWord("std_logic");
+
+            for (String n : names) {
+                d.ports.add(new Design.Port(n, dir));
+            }
+
+            if (at(Token.Kind.SEMI)) {               // ";" means another group follows
+                next();
+            } else {
+                break;                               // no ";" means the port list is over
+            }
+        }
+
+        // );
+        expect(Token.Kind.RPAREN);
+        expect(Token.Kind.SEMI);
+
+        // end full_adder;
+        parseEnd();
     }
 
     /**
-     * Part 3.  architecture = "architecture" NAME "of" NAME "is" {signal decl} "begin" {assignment} "end" [NAME] ";"
-     * Add signal names to d.signals and each assignment to d.assigns.
-     * (Check that the NAME after "of" is d.name; if not, throw error(...).)
+     * architecture = "architecture" NAME "of" NAME "is"
+     *                { "signal" NAME { "," NAME } ":" "std_logic" ";" }
+     *                "begin" { NAME "<=" expr ";" } "end" [NAME] ";"
      */
     void parseArchitecture(Design d) {
-        // TODO
-        throw error("parseArchitecture not written yet");
+        // architecture rtl of full_adder is
+        expectWord("architecture");
+        expectIdent();                               // the architecture's own name (rtl): we don't need it
+        expectWord("of");
+        int ofLine = peek().line;
+        String of = expectIdent();                   // which entity this architecture belongs to
+        if (!of.equals(d.name)) {
+            throw new ParseError("architecture is for '" + of + "' but the entity is '" + d.name + "'", ofLine);
+        }
+        expectWord("is");
+
+        // signal x : std_logic;      (zero or more of these lines)
+        while (atWord("signal")) {
+            next();                                  // take "signal"
+            d.signals.addAll(readNameList());        // x   (or x, y, z)
+            expect(Token.Kind.COLON);
+            expectWord("std_logic");
+            expect(Token.Kind.SEMI);
+        }
+
+        // begin
+        expectWord("begin");
+
+        // x <= a xor b;              (repeat until we reach "end")
+        while (!atWord("end")) {
+            String target = expectIdent();           // x
+            expect(Token.Kind.ASSIGN);               // <=
+            Expr value = parseExpr();                // a xor b   -> a tree
+            expect(Token.Kind.SEMI);                 // ;
+            d.assigns.add(new Design.Assign(target, value));
+        }
+
+        // end rtl;
+        parseEnd();
+    }
+
+    // ------------------------------------------------------------------
+    // Small pieces used by the rules above
+    // ------------------------------------------------------------------
+
+    /** NAME { "," NAME }   e.g. "a, b, cin" -> [a, b, cin] */
+    private List<String> readNameList() {
+        List<String> names = new ArrayList<>();
+        names.add(expectIdent());
+        while (at(Token.Kind.COMMA)) {
+            next();                                  // take ","
+            names.add(expectIdent());
+        }
+        return names;
+    }
+
+    /** "end" [ NAME ] ";"   e.g. "end full_adder;" or "end;" */
+    private void parseEnd() {
+        expectWord("end");
+        if (at(Token.Kind.NAME)) next();             // the name after end is optional
+        expect(Token.Kind.SEMI);
     }
 }
